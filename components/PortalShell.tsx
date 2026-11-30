@@ -90,6 +90,12 @@ export default function PortalShell({
         return
       }
 
+      if (data.role === 'client') {
+        await supabase.auth.signOut()
+        router.replace('/login')
+        return
+      }
+
       setProfile(data as UserProfile)
       setLoading(false)
     } catch (err: unknown) {
@@ -126,6 +132,12 @@ export default function PortalShell({
         if (error) {
           setMessage('Could not load profile: ' + error.message)
           setLoading(false)
+          return
+        }
+
+        if (data.role === 'client') {
+          await supabase.auth.signOut()
+          router.replace('/login')
           return
         }
 

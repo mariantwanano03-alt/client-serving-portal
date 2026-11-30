@@ -51,6 +51,7 @@ function AdminContent() {
       const { data: profs, error: profsErr } = await supabase
         .from('profiles')
         .select('id, full_name, role, is_active, created_at')
+        .in('role', ['administrator', 'senior_dev_pm', 'junior_developer'])
         .order('created_at', { ascending: false })
 
       if (profsErr) {
@@ -83,6 +84,7 @@ function AdminContent() {
         const { data: profs, error: profsErr } = await supabase
           .from('profiles')
           .select('id, full_name, role, is_active, created_at')
+          .in('role', ['administrator', 'senior_dev_pm', 'junior_developer'])
           .order('created_at', { ascending: false })
 
         if (ignore) return

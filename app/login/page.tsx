@@ -42,13 +42,28 @@ export default function LoginPage() {
       })
 
       const res = (await Promise.race([authPromise, timeoutPromise])) as {
-        data?: { session: unknown }
+        data?: { session: unknown; user: { id: string } | null }
         error?: { message: string } | null
       }
 
       if (res?.error) {
         setErrorMessage(res.error.message)
         return
+      }
+
+      const userId = res?.data?.user?.id
+      if (userId) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', userId)
+          .maybeSingle()
+
+        if (profile?.role === 'client') {
+          await supabase.auth.signOut()
+          setErrorMessage('This account cannot sign in to the portal.')
+          return
+        }
       }
 
       router.push('/dashboard')
